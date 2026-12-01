@@ -34,6 +34,7 @@ void main(List<String> arguments) async {
 
   final advent = switch (year) {
     '2025' => AdventOfCode2025(useTestInput: useTestInput),
+    '2026' => AdventOfCode2026(useTestInput: useTestInput),
     _ => throw ArgParserException('Unsupported year "$year".', [], 'year'),
   };
 
