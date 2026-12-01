@@ -1,17 +1,16 @@
-part of './advent_of_code_2025.dart';
+import 'dart:async' show StreamTransformer;
+import 'dart:convert' show utf8;
 
-class AdventOfCode2025Day7 extends AocDay {
-  AdventOfCode2025Day7({
-    required super.year,
-    required super.useTestInput,
-    super.day = December.day7,
-  });
+import 'package:advent_of_code/src/aoc_day.dart';
 
+final class const AdventOfCode2025Day7({
+  required super.year,
+  required super.useTestInput,
+  super.day = 7,
+}) extends AocDay {
   @override
   Future<String> part1() async {
-    final tachyonGrid = await loadInput()
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
+    final tachyonGrid = await streamLines()
         .transform(
           StreamTransformer<String, List<String>>.fromHandlers(
             handleData: (line, s) {
@@ -63,7 +62,7 @@ class AdventOfCode2025Day7 extends AocDay {
 
   @override
   Future<String> part2() async {
-    final result = await loadInput().transform(utf8.decoder).length;
+    final result = await streamInput().transform(utf8.decoder).length;
 
     return result.toString();
   }

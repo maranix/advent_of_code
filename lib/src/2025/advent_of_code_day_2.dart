@@ -1,12 +1,13 @@
-part of './advent_of_code_2025.dart';
+import 'dart:async' show StreamTransformer;
+import 'dart:convert' show utf8;
 
-final class AdventOfCode2025Day2 extends AocDay {
-  const AdventOfCode2025Day2({
-    required super.year,
-    super.day = December.day2,
-    super.useTestInput,
-  });
+import 'package:advent_of_code/src/aoc_day.dart';
 
+final class const AdventOfCode2025Day2({
+  required super.year,
+  super.day = 2,
+  super.useTestInput,
+}) extends AocDay {
   StreamTransformer<String, String> _commaSplitter() {
     return StreamTransformer<String, String>.fromHandlers(
       handleData: (data, sink) {
@@ -44,7 +45,7 @@ final class AdventOfCode2025Day2 extends AocDay {
 
   @override
   Future<String> part1() async {
-    final result = await loadInput()
+    final result = await streamInput()
         .transform(utf8.decoder)
         .transform(_commaSplitter())
         .transform(_dashSplitter())
@@ -83,7 +84,7 @@ final class AdventOfCode2025Day2 extends AocDay {
 
   @override
   Future<String> part2() async {
-    final result = await loadInput()
+    final result = await streamInput()
         .transform(utf8.decoder)
         .transform(_commaSplitter())
         .transform(_dashSplitter())

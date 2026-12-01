@@ -1,4 +1,7 @@
-part of './advent_of_code_2025.dart';
+import 'dart:async' show StreamTransformer;
+import 'dart:convert' show utf8;
+
+import 'package:advent_of_code/src/aoc_day.dart';
 
 const List<List<int>> neighborOffsets = [
   [-1, -1], [-1, 0], [-1, 1], // Top row
@@ -6,19 +9,15 @@ const List<List<int>> neighborOffsets = [
   [1, -1], [1, 0], [1, 1], // Bottom row
 ];
 
-final class AdventOfCode2025Day4 extends AocDay {
-  AdventOfCode2025Day4({
-    required super.year,
-    required super.useTestInput,
-    super.day = December.day4,
-  });
-
+final class const AdventOfCode2025Day4({
+  required super.year,
+  required super.useTestInput,
+  super.day = 4,
+}) extends AocDay {
   @override
   Future<String> part1() async {
     var lines = <String>[];
-    final result = await loadInput()
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
+    final result = await streamLines()
         .transform(
           StreamTransformer<String, List<String>>.fromHandlers(
             handleData: (line, sink) {
@@ -86,7 +85,7 @@ final class AdventOfCode2025Day4 extends AocDay {
 
   @override
   Future<String> part2() async {
-    final result = await loadInput().transform(utf8.decoder).length;
+    final result = await streamInput().transform(utf8.decoder).length;
 
     return result.toString();
   }

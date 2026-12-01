@@ -1,75 +1,35 @@
-import 'dart:async';
-
 import 'package:advent_of_code/src/aoc_day.dart';
 
-abstract class AocYear {
-  const AocYear({required this.year, this.useTestInput = false});
+abstract class const AocYear({
+  required final String year,
+  final bool useTestInput = false,
+}) {
+  Map<int, AocDay> get solutions;
 
-  final String year;
-
-  final bool useTestInput;
-
-  Map<December, AocDay> get solutions;
-
-  Future<String> run(December day) async {
+  Future<String> run(int day, {bool part1 = true, bool part2 = true}) async {
     final solution = solutions[day];
     if (solution == null) {
       throw AocDaySolutionNotFound(year: year, day: day);
     }
 
-    final result = await Future.wait<String>([
-      solution.part1(),
-      solution.part2(),
-    ]);
+    final (p1, p2) = await (
+      part1 ? solution.part1() : Future<String?>.value(),
+      part2 ? solution.part2() : Future<String?>.value(),
+    ).wait;
 
-    return '''Advent Of Code $year, ${day.name}.
-    \n
-    Part 1: ${result.first}
-    Part 2: ${result.last}
-    '''
-        .trim();
-  }
+    final buffer = StringBuffer('Advent Of Code $year, day$day.\n');
+    if (p1 != null) buffer.writeln('Part 1: $p1');
+    if (p2 != null) buffer.writeln('Part 2: $p2');
 
-  Future<String> runPart1(December day) async {
-    final solution = solutions[day];
-    if (solution == null) {
-      throw AocDaySolutionNotFound(year: year, day: day);
-    }
-
-    final result = await solution.part1();
-
-    return '''Advent Of Code $year, ${day.name}.
-    \n
-    Part 1: $result
-    '''
-        .trim();
-  }
-
-  Future<String> runPart2(December day) async {
-    final solution = solutions[day];
-    if (solution == null) {
-      throw AocDaySolutionNotFound(year: year, day: day);
-    }
-
-    final result = await solution.part2();
-
-    return '''Advent Of Code $year, ${day.name}.
-    \n
-    Part 2: $result
-    '''
-        .trim();
+    return buffer.toString().trimRight();
   }
 }
 
-final class AocDaySolutionNotFound implements Exception {
-  const AocDaySolutionNotFound({required this.year, required this.day});
-
-  final String year;
-
-  final December day;
-
+final class const AocDaySolutionNotFound({
+  required final String year,
+  required final int day,
+}) implements Exception {
   @override
-  String toString() {
-    return "Advent of Code Solution for Year $year, Day ${day.name} not found.";
-  }
+  String toString() =>
+      'Advent of Code Solution for Year $year, Day $day not found.';
 }

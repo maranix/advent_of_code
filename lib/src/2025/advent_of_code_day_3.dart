@@ -1,17 +1,17 @@
-part of './advent_of_code_2025.dart';
+import 'dart:async' show StreamTransformer;
+import 'dart:convert' show utf8;
+import 'dart:math' as math show max;
 
-final class AdventOfCode2025Day3 extends AocDay {
-  AdventOfCode2025Day3({
-    required super.year,
-    required super.useTestInput,
-    super.day = December.day3,
-  });
+import 'package:advent_of_code/src/aoc_day.dart';
 
+final class const AdventOfCode2025Day3({
+  required super.year,
+  required super.useTestInput,
+  super.day = 3,
+}) extends AocDay {
   @override
   Future<String> part1() async {
-    final result = await loadInput()
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
+    final result = await streamLines()
         .transform(
           StreamTransformer<String, List<int>>.fromHandlers(
             handleData: (bank, sink) {
@@ -41,7 +41,7 @@ final class AdventOfCode2025Day3 extends AocDay {
 
   @override
   Future<String> part2() async {
-    final result = await loadInput().transform(utf8.decoder).length;
+    final result = await streamInput().transform(utf8.decoder).length;
 
     return result.toString();
   }

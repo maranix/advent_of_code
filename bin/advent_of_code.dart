@@ -1,130 +1,55 @@
 import 'package:advent_of_code/advent_of_code.dart';
-import 'package:advent_of_code/src/aoc_day.dart';
 import 'package:args/args.dart';
 
-enum ArgOption {
-  year('year'),
-  day('day'),
-  test('test'),
-  partOne('part_one'),
-  partTwo('part_two'),
-  bench('bench');
-
-  final String value;
-
-  const ArgOption(this.value);
-
-  String get abbr => value[0];
-}
-
 void main(List<String> arguments) async {
-  final argResult = setupArgs().parse(arguments);
+  final today = DateTime.now();
+  final parser = ArgParser()
+    ..addOption('year', abbr: 'y', defaultsTo: '${today.year}')
+    ..addOption('day', abbr: 'd', defaultsTo: '${today.day}')
+    ..addFlag('test', abbr: 't', defaultsTo: false)
+    ..addFlag('part_one', defaultsTo: false)
+    ..addFlag('part_two', defaultsTo: false)
+    ..addFlag('bench', abbr: 'b', defaultsTo: false);
 
-  final year = argResult.option(ArgOption.year.value)!;
-  final day = December.fromString(argResult.option(ArgOption.day.value)!);
-  final useTestInput = argResult.flag(ArgOption.test.value);
-  final partOne = argResult.flag(ArgOption.partOne.value);
-  final partTwo = argResult.flag(ArgOption.partTwo.value);
-  final bench = argResult.flag(ArgOption.bench.value);
+  final args = parser.parse(arguments);
+
+  final year = args.option('year')!;
+  final parsedYear = int.tryParse(year);
+  if (parsedYear == null || parsedYear < 2015 || parsedYear > today.year) {
+    throw ArgParserException('Invalid year "$year".', [], 'year');
+  }
+
+  final rawDay = args.option('day')!;
+  final parsedDay = int.tryParse(
+    rawDay.startsWith('day') ? rawDay.substring(3) : rawDay,
+  );
+  if (parsedDay == null || parsedDay < 1 || parsedDay > 25) {
+    throw ArgParserException('Invalid day "$rawDay".', [], 'day');
+  }
+
+  final useTestInput = args.flag('test');
+  final partOne = args.flag('part_one');
+  final partTwo = args.flag('part_two');
+  final bench = args.flag('bench');
 
   final advent = switch (year) {
     '2025' => AdventOfCode2025(useTestInput: useTestInput),
-    _ => throw Exception(
-      'Invalid year $year, This shouldn\'t have happened, something went horribly wrong.',
-    ),
+    _ => throw ArgParserException('Unsupported year "$year".', [], 'year'),
   };
 
-  Stopwatch? watch;
+  final watch = bench ? (Stopwatch()..start()) : null;
+  final runBoth = !partOne && !partTwo;
 
-  if (bench) {
-    watch = Stopwatch()..start();
-  }
-
-  if (!partOne && !partTwo) {
-    print(await advent.run(day));
-  }
-
-  if (partOne) {
-    print(await advent.runPart1(day));
-  }
-
-  if (partTwo) {
-    print(await advent.runPart2(day));
-  }
+  print(
+    await advent.run(
+      parsedDay,
+      part1: runBoth || partOne,
+      part2: runBoth || partTwo,
+    ),
+  );
 
   if (watch != null) {
     watch.stop();
-    print("Took ${watch.elapsedMilliseconds}ms to run");
+    print('Took ${watch.elapsedMilliseconds}ms to run');
   }
-}
-
-ArgParser setupArgs() {
-  final today = DateTime.now();
-
-  return ArgParser()
-    ..addFlag(
-      ArgOption.test.value,
-      abbr: ArgOption.test.abbr,
-      defaultsTo: false,
-    )
-    ..addFlag(ArgOption.partOne.value, defaultsTo: false)
-    ..addFlag(ArgOption.partTwo.value, defaultsTo: false)
-    ..addFlag(ArgOption.bench.value, defaultsTo: false)
-    ..addOption(
-      'year',
-      abbr: 'y',
-      defaultsTo: today.year.toString(),
-      callback: (year) {
-        if (year == null) {
-          throw ArgParserException(
-            "Please provide a year using `--year` or `-y` option.",
-            [],
-            'year',
-          );
-        }
-
-        if (year.length != 4) {
-          throw ArgParserException(
-            "Please provide a valid `year` value",
-            [],
-            'year',
-          );
-        }
-
-        final parsedYear = int.tryParse(year);
-        if (parsedYear == null) {
-          throw ArgParserException(
-            "Please provide a valid integer `year` value",
-            [],
-            'year',
-          );
-        }
-
-        RangeError.checkValidRange(2015, today.year, parsedYear);
-      },
-    )
-    ..addOption(
-      'day',
-      abbr: 'd',
-      defaultsTo: 'day${today.day}',
-      callback: (day) {
-        if (day == null) {
-          throw ArgParserException(
-            "Please provide a day using `--day` or `-d` option.",
-            [],
-            'day',
-          );
-        }
-
-        int? parsedDay;
-
-        if (day.startsWith("day")) {
-          parsedDay = int.parse(day.substring(3));
-        } else {
-          parsedDay = int.parse(day);
-        }
-
-        RangeError.checkValidRange(1, parsedDay, 31);
-      },
-    );
 }

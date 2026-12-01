@@ -1,21 +1,18 @@
-// ignore_for_file: constant_identifier_names
+import 'dart:async' show StreamTransformer;
+import 'dart:convert' show utf8;
 
-part of './advent_of_code_2025.dart';
+import 'package:advent_of_code/src/aoc_day.dart';
 
-final class AdventOfCode2025Day6 extends AocDay {
-  const AdventOfCode2025Day6({
-    required super.year,
-    super.day = December.day6,
-    super.useTestInput,
-  });
-
+final class const AdventOfCode2025Day6({
+  required super.year,
+  super.day = 6,
+  super.useTestInput,
+}) extends AocDay {
   @override
   Future<String> part1() async {
     final colToNumMap = <int, List<int>>{};
 
-    final result = await loadInput()
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
+    final result = await streamLines()
         .transform(
           StreamTransformer<String, List<String>>.fromHandlers(
             handleData: (data, sink) {
@@ -62,7 +59,7 @@ final class AdventOfCode2025Day6 extends AocDay {
 
   @override
   Future<String> part2() async {
-    final result = await loadInput().transform(utf8.decoder).length;
+    final result = await streamInput().transform(utf8.decoder).length;
 
     return result.toString();
   }

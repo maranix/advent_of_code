@@ -1,12 +1,15 @@
-part of './advent_of_code_2025.dart';
+import 'dart:async' show StreamTransformer;
+import 'dart:collection' show SplayTreeSet;
+import 'dart:convert' show utf8;
+import 'dart:math' as math show max;
 
-final class AdventOfCode2025Day5 extends AocDay {
-  AdventOfCode2025Day5({
-    required super.year,
-    required super.useTestInput,
-    super.day = December.day5,
-  });
+import 'package:advent_of_code/src/aoc_day.dart';
 
+final class const AdventOfCode2025Day5({
+  required super.year,
+  required super.useTestInput,
+  super.day = 5,
+}) extends AocDay {
   StreamTransformer<String, ({String ranges, String ingredients})>
   _rangeAndIdSeparator() => StreamTransformer.fromHandlers(
     handleData: (data, sink) {
@@ -71,7 +74,7 @@ final class AdventOfCode2025Day5 extends AocDay {
     final autoSortingRangeList = _creatAutoSortingRangeList();
     final ingredientIds = <int>[];
 
-    final result = await loadInput()
+    final result = await streamInput()
         .transform(utf8.decoder)
         .transform(_rangeAndIdSeparator())
         .transform(_rangeAndIdParser(autoSortingRangeList, ingredientIds))
@@ -107,7 +110,7 @@ final class AdventOfCode2025Day5 extends AocDay {
   Future<String> part2() async {
     final autoSortingRangeList = _creatAutoSortingRangeList();
 
-    final result = await loadInput()
+    final result = await streamInput()
         .transform(utf8.decoder)
         .transform(_rangeAndIdSeparator())
         .transform(_rangeAndIdParser(autoSortingRangeList, [], true))
