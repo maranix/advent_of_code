@@ -1,11 +1,13 @@
 import 'package:advent_of_code/src/aoc_day.dart';
 import 'package:collection/collection.dart';
 
-final class const AdventOfCode2026Day1({
+final class AdventOfCode2026Day1({
   required super.year,
   super.day = 1,
   super.useTestInput,
 }) extends AocDay {
+  late final Future<Map<int, int>> _crateFrequency = _countCrateFrequency();
+
   Future<Map<int, int>> _countCrateFrequency() async {
     final freq = <int, int>{};
 
@@ -42,9 +44,9 @@ final class const AdventOfCode2026Day1({
 
   @override
   Future<String> part1() async =>
-      '${_productOfTopThree(await _countCrateFrequency(), descending: true)}';
+      '${_productOfTopThree(await _crateFrequency, descending: true)}';
 
   @override
   Future<String> part2() async =>
-      '${_productOfTopThree(await _countCrateFrequency(), descending: false)}';
+      '${_productOfTopThree(await _crateFrequency, descending: false)}';
 }
